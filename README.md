@@ -1,35 +1,21 @@
 # Storingsmelder
 
-Kleine webapp om storingen te melden en af te sluiten (Flask + PostgreSQL).
+Een kleine webapp om storingen te melden en af te sluiten, gemaakt met Flask en PostgreSQL. Ze draait op Kubernetes. De image staat op ghcr.io en de manifests in de map k8s.
 
-## Starten
+## Opzetten
 
-1. Clone de repo en ga erin:
-   git clone https://github.com/Chamsys1/cloud-computing.git
-   cd cloud-computing
+Je hebt een draaiende cluster nodig en kubectl die ermee verbonden is. Clone de repo, ga in de map en maak een namespace aan met kubectl create namespace proef. Zet daarna alles op met kubectl apply -f k8s/ -n proef.
 
-2. Maak een .env-bestand aan:
-   cp .env.example .env
-
-3. Vul .env in, bijvoorbeeld:
-   POSTGRES_USER=storing
-   POSTGRES_PASSWORD=jouweigenpasswoord 
-   POSTGRES_DB=storingen
-
-4. Start alles:
-   docker compose up -d --build
-
-## Gebruiken
-
-- Surf naar http://localhost:8000
-- Vul titel en locatie in, kies een prioriteit en klik op melden
-- Klik bij een melding op sluiten als ze opgelost is
+Daarmee komen er een database en twee exemplaren van de applicatie. De applicatie vindt de database via de Service met de naam db.
 
 ## Controleren
 
-- Surf naar http://localhost:8000/health
-- Je krijgt {"status": "ok", "opslag": "PostgreSQL"} als alles werkt
+Kijk met kubectl get pods -n proef of alles draait. Na een halve minuut horen alle pods op Running te staan. Staat de applicatie even op CrashLoopBackOff, dan was de database nog niet klaar. Kubernetes start ze opnieuw tot het lukt.
 
-## Stoppen
+## Gebruiken
 
-   docker compose down
+Start kubectl port-forward service/storingsmelder 8000:80 -n proef en surf naar http://localhost:8000 om een storing te melden. Op http://localhost:8000/health hoort PostgreSQL als opslag te staan.
+
+## Opruimen
+
+Met kubectl delete namespace proef is alles weer weg.
