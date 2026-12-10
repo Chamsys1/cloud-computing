@@ -15,9 +15,16 @@ spec:
       containers:
         - name: web
           image: ghcr.io/chamsys1/storingsmelder:1.1
+          envFrom:
+            - configMapRef:
+                name: storingsmelder-config
           env:
-            # TODO week 6: wachtwoord hoort niet in een manifest, dit wordt een Secret
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: storingsmelder-secret
+                  key: POSTGRES_PASSWORD
             - name: DATABASE_URL
-              value: postgresql://storing:clusterdemo@db:5432/storingen
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):5432/$(POSTGRES_DB)
           ports:
             - containerPort: 8000

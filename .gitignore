@@ -15,3 +15,5 @@ data/
 
 # passwoorden en users
 .env
+
+k8s/secret.yaml

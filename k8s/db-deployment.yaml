@@ -4,6 +4,8 @@ metadata:
   name: db
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: db
@@ -17,11 +19,26 @@ spec:
           image: postgres:18-alpine
           env:
             - name: POSTGRES_USER
-              value: storing
-            # TODO week 6: wachtwoord hoort niet in een manifest, dit wordt een Secret
-            - name: POSTGRES_PASSWORD
-              value: clusterdemo
+              valueFrom:
+                configMapKeyRef:
+                  name: storingsmelder-config
+                  key: POSTGRES_USER
             - name: POSTGRES_DB
-              value: storingen
+              valueFrom:
+                configMapKeyRef:
+                  name: storingsmelder-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: storingsmelder-secret
+                  key: POSTGRES_PASSWORD
           ports:
             - containerPort: 5432
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: db-data
