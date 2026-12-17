@@ -1,0 +1,41 @@
+# Labo 7: Ingress met Traefik op kind (17/12/2026 13:43)
+
+$ kubectl get ingressclass
+NAME                CONTROLLER                      PARAMETERS   AGE
+traefik (default)   traefik.io/ingress-controller   <none>       2m20s
+
+$ kubectl get service traefik -n traefik
+NAME      TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)                      AGE
+traefik   NodePort   10.96.16.12   <none>        80:30080/TCP,443:30443/TCP   2m20s
+
+$ kubectl get pods
+NAME                              READY   STATUS    RESTARTS      AGE
+db-7898469d8c-knnsn               1/1     Running   0             64s
+storingsmelder-6b57cc4b79-9cmlj   1/1     Running   2 (61s ago)   64s
+storingsmelder-6b57cc4b79-mpd86   1/1     Running   3 (48s ago)   64s
+
+$ kubectl get ingress
+NAME             CLASS     HOSTS                 ADDRESS   PORTS   AGE
+storingsmelder   traefik   storingen.localhost             80      64s
+
+$ kubectl describe ingress storingsmelder
+Rules:
+  Host                 Path  Backends
+  ----                 ----  --------
+  storingen.localhost  
+                       /   storingsmelder:80 (10.244.0.15:8000,10.244.0.16:8000)
+Annotations:           <none>
+Events:                <none>
+
+$ curl http://storingen.localhost/health
+{"opslag":"PostgreSQL","status":"ok"}
+
+
+$ curl -d "titel=..." http://storingen.localhost/melden
+HTTP 302 (redirect naar /)
+
+# Data overleeft het verwijderen van de database-Pod (PVC)
+$ kubectl delete pod -l app=db
+pod "db-7898469d8c-knnsn" deleted from default namespace
+$ curl -s http://storingen.localhost/ | grep "Beamer lokaal 1.05"
+Beamer lokaal 1.05 geeft geen beeld

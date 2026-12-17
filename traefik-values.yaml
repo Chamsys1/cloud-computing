@@ -1,0 +1,11 @@
+# Instellingen voor Traefik op kind. Op Docker Desktop zijn die niet nodig.
+# kind heeft geen LoadBalancer, dus Traefik luistert op vaste NodePorts.
+# kind-config.yaml stuurt poort 80 en 443 van de laptop daarnaartoe.
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443
