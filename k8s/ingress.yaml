@@ -4,6 +4,10 @@ metadata:
   name: storingsmelder
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - storingen.localhost
+      secretName: storingen-tls
   rules:
     - host: storingen.localhost
       http:

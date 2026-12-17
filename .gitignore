@@ -17,3 +17,7 @@ data/
 .env
 
 k8s/secret.yaml
+
+# zelfgemaakt certificaat voor https
+tls.key
+tls.crt

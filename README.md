@@ -2,7 +2,7 @@
 
 Een kleine webapp om storingen te melden en af te sluiten, gemaakt met Flask en PostgreSQL. Ze draait op Kubernetes. De image staat op ghcr.io en de manifests in de map k8s.
 
-De applicatie is bereikbaar op **http://storingen.localhost**, via een Ingress en de Ingress controller Traefik.
+De applicatie is bereikbaar op **http://storingen.localhost** en **https://storingen.localhost**, via een Ingress en de Ingress controller Traefik.
 
 ## Wat je nodig hebt
 
@@ -43,6 +43,19 @@ kubectl apply -f k8s/
 
 Alles komt in de namespace default. Daarmee komen er een database met een PersistentVolumeClaim, twee exemplaren van de applicatie en een Ingress op storingen.localhost. De applicatie vindt de database via de Service met de naam db.
 
+## Https
+
+De Ingress luistert ook op https met een self-signed certificaat. Dat certificaat staat niet in Git, je maakt het zelf aan voor je k8s/ toepast:
+
+```
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout tls.key -out tls.crt -subj "/CN=storingen.localhost" -addext "subjectAltName=DNS:storingen.localhost"
+kubectl create secret tls storingen-tls --cert=tls.crt --key=tls.key
+```
+
+tls.key en tls.crt staan in .gitignore. De browser klaagt over het certificaat. Dat klopt: niemand die de browser vertrouwt heeft het ondertekend, en voor storingen.localhost kan ook niemand dat, want die naam bestaat alleen op je eigen machine.
+
+Vergeet je het Secret, dan werkt https nog steeds, maar toont Traefik zijn eigen certificaat (TRAEFIK DEFAULT CERT). Http blijft altijd werken.
+
 ## Controleren
 
 Kijk met kubectl get pods of alles draait. Na een halve minuut horen alle pods op Running te staan. Staat de applicatie even op CrashLoopBackOff, dan was de database nog niet klaar. Kubernetes start ze opnieuw tot het lukt.
@@ -63,8 +76,8 @@ Met curl moet je de hostnaam zelf meegeven als je systeem .localhost niet oplost
 
 ## Bewijs
 
-In de map bewijs staat de uitvoer van de tests: de Ingress, de applicatie via de hostnaam en het verwijderen van de database-Pod zonder dataverlies.
+In de map bewijs staat de uitvoer van de tests: de Ingress, de applicatie via de hostnaam, het verwijderen van de database-Pod zonder dataverlies, en https.
 
 ## Opruimen
 
-Met kubectl delete -f k8s/ is de applicatie weer weg, ook de data. Traefik blijft staan. Die haal je weg met helm uninstall traefik -n traefik.
+Met kubectl delete -f k8s/ is de applicatie weer weg, ook de data. Het Secret storingen-tls staat niet in k8s/ en haal je apart weg met kubectl delete secret storingen-tls. Traefik blijft staan. Die haal je weg met helm uninstall traefik -n traefik.

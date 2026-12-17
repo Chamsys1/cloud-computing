@@ -1,0 +1,30 @@
+# Labo 7 verdieping: https met een self-signed certificaat (17/12/2026 13:50)
+
+$ kubectl get secret storingen-tls
+NAME            TYPE                DATA   AGE
+storingen-tls   kubernetes.io/tls   2      10s
+
+$ kubectl get ingress
+NAME             CLASS     HOSTS                 ADDRESS   PORTS     AGE
+storingsmelder   traefik   storingen.localhost             80, 443   8m42s
+
+$ kubectl describe ingress storingsmelder (TLS)
+TLS:
+  storingen-tls terminates storingen.localhost
+
+$ openssl s_client -connect 127.0.0.1:443 -servername storingen.localhost | openssl x509 -noout -subject -issuer -dates
+subject=CN=storingen.localhost
+issuer=CN=storingen.localhost
+notBefore=Dec 17 12:50:12 2026 GMT
+notAfter=Dec 17 12:50:12 2027 GMT
+
+$ curl https://storingen.localhost/health   (zonder het certificaat te vertrouwen)
+curl: (60) SSL certificate problem: self-signed certificate
+
+$ curl --cacert tls.crt https://storingen.localhost/health
+{"opslag":"PostgreSQL","status":"ok"}
+
+
+$ curl http://storingen.localhost/health   (http werkt nog)
+{"opslag":"PostgreSQL","status":"ok"}
+
